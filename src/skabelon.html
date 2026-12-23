@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MinSkoleNyt – lav jeres egen skoleavis</title>
-<meta name="description" content="Lav en skoleavis i browseren. Gratis, uden login, og alt bliver på jeres egen computer.">
+<meta name="description" content="Lav en skoleavis i browseren. Gratis, uden login, og avisen bliver på jeres egen computer.">
 <meta name="version" content="{{dato}}">
 <meta name="theme-color" content="#18222d">
-<!-- Siden må ikke sende eller hente noget på nettet. Det håndhæver browseren her: -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<!-- Siden må kun tale med sin egen adresse, og det gør den kun, når et foto sendes fra en mobil (se src/mobil.js). Det håndhæver browseren her: -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd93b'/%3E%3Cpath d='M7 9h18M7 15h8M7 19h8M7 23h8M18 15h7v8h-7z' stroke='%2318222d' stroke-width='2.6' fill='none'/%3E%3C/svg%3E">
 <style id="skrift-tekst">{{skrift-tekst}}</style>
 <style id="skrift-moderne">{{skrift-moderne}}</style>
@@ -23,6 +23,8 @@
 <script type="text/plain" id="tegning-hoens">{{hoens.svg}}</script>
 <script type="text/plain" id="tegning-blaeksprutte">{{blaeksprutte.svg}}</script>
 <script id="avis-js">{{avis.js}}</script>
+<script>{{qrcode.js}}</script>
+<script>{{mobil.js}}</script>
 <script>{{app.js}}</script>
 </body>
 </html>

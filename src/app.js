@@ -134,7 +134,7 @@
   }
 
   // Billeder gøres mindre og tegnes om. Så forsvinder GPS og andre skjulte oplysninger også.
-  async function klargoer(fil, max, type) {
+  async function klargoer(fil, max, type, somBlob) {
     const url = URL.createObjectURL(fil);
     try {
       const i = new Image(); i.src = url; await i.decode();
@@ -142,7 +142,7 @@
       const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b * s)); c.height = Math.max(1, Math.round(h * s));
       const x = c.getContext('2d'); if (type === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
       x.drawImage(i, 0, 0, c.width, c.height);
-      return c.toDataURL(type, .84);
+      return somBlob ? await new Promise((ok, nej) => c.toBlob(b => b ? ok(b) : nej(new Error('billede')), type, .9)) : c.toDataURL(type, .84);
     } finally { URL.revokeObjectURL(url); }
   }
 
@@ -161,9 +161,43 @@
         try { o[n] = await klargoer(f, logo ? 700 : 1500, logo ? 'image/png' : 'image/jpeg'); aendret(); tegn(); efter?.(); }
         catch { besked('Billedet kan ikke åbnes i denne browser. Gem det som JPG eller PNG, og prøv igen.'); }
       }),
+      !logo && Mobil.findes() ? knap('Fra mobil', async () => { const s = await fraMobil(); if (s) { o[n] = s; aendret(); tegn(); efter?.(); besked('Billedet er sat ind.'); } }) : null,
       o[n] ? knap('Fjern', () => { const gl = o[n]; o[n] = ''; aendret(); tegn(); efter?.(); besked('Billedet er fjernet.', () => { o[n] = gl; aendret(); tegn(); efter?.(); }); }, 'let') : null].filter(Boolean));
-    tegn();
+    tegn(); if (!Mobil.findes()) Mobil.klar.then(() => { if (Mobil.findes()) tegn(); });
     return el('div', {class: 'felt', role: 'group', 'aria-label': label}, el('div', {class: 'navn-paa-felt'}, label), boksen, hjaelp ? el('div', {class: 'hjaelp'}, hjaelp) : null);
+  }
+  // Viser en QR-kode og venter på billedet fra telefonen. Svarer med billedet eller null
+  async function fraMobil() {
+    let p; try { p = await Mobil.aabn(); } catch { besked('Der er ikke forbindelse til postkassen lige nu. Prøv igen om lidt, eller vælg billedet på computeren.'); return null; }
+    return new Promise(ok => {
+      let svar = null, ur = 0, slut = false; const til = Date.now() + p.sekunder * 1000;
+      const q = qrcode(0, 'M'); q.addData(p.url); q.make();
+      const kode = el('div', {class: 'qr'}); kode.innerHTML = q.createSvgTag({cellSize: 6, margin: 24, scalable: true, alt: 'QR-kode til telefonen'});
+      const st = el('p', {class: 'venter', role: 'status'}, 'Venter på billedet …');
+      const b = el('dialog', {class: 'boks', 'aria-label': 'Foto fra mobil'}, el('h2', {}, 'Foto fra mobil'),
+        el('p', {}, 'Scan koden med telefonens kamera, og tag eller vælg et billede. Så dukker det op her.'), kode, st,
+        el('p', {class: 'hjaelp'}, 'Koden virker til ét billede og i 15 minutter. Telefonen låser billedet, før det sendes, og det slettes fra serveren, når det er hentet hertil.'),
+        el('div', {class: 'valg'}, knap('Annullér', () => b.close(), 'let')));
+      const udloebet = () => { slut = true; kode.remove(); st.textContent = 'Koden er udløbet. Luk vinduet, og tryk på “Fra mobil” igen.'; };
+      async function tjek() {
+        if (slut) return;
+        try {
+          const r = await p.hent();
+          if (slut) return;
+          if (r === 'udloebet' || (!r && Date.now() > til)) return udloebet();
+          if (r) { st.textContent = 'Henter billedet …'; slut = true; try { svar = await klargoer(r, 1500, 'image/jpeg'); } catch { besked('Billedet kunne ikke læses. Prøv igen.'); } return b.close(); }
+          st.textContent = 'Venter på billedet …';
+        } catch (e) {
+          if (slut) return;
+          if (e.name === 'OperationError') { slut = true; besked('Billedet kunne ikke låses op. Prøv igen med en ny kode.'); return b.close(); }
+          if (Date.now() > til) return udloebet();
+          st.textContent = 'Ingen forbindelse. Prøver igen …';
+        }
+        ur = setTimeout(tjek, 2000);
+      }
+      b.addEventListener('close', () => { slut = true; clearTimeout(ur); p.luk(); b.remove(); ok(svar); });
+      document.body.append(b); b.showModal(); ur = setTimeout(tjek, 2000);
+    });
   }
   function farvefelt(n, label, valg) {
     const r = el('div', {class: 'farver'});
@@ -337,7 +371,7 @@
     const slet = (n, t) => knap(`Slet ${t} fra denne computer`, async () => { await lager('readwrite', s => s.delete(n)); visStart(); besked('Kladden er slettet fra denne browser.', async () => { await lager('readwrite', s => s.put(n === 'avis' ? k : a, n)); visStart(); }); }, 'let');
     app.replaceChildren(el('main', {class: 'start'},
       el('h1', {}, 'Lav jeres egen ', el('span', {}, 'skoleavis')),
-      el('p', {class: 'indled'}, 'Skriv artiklerne, sæt billeder ind, og se avisen tage form ved siden af. Der er intet login, og alt bliver på jeres egen computer.'),
+      el('p', {class: 'indled'}, 'Skriv artiklerne, sæt billeder ind, og se avisen tage form ved siden af. Der er intet login, og avisen bliver på jeres egen computer.'),
       el('div', {class: 'hoved-valg'},
         k ? knap(`Fortsæt på ${k.data.navn || 'jeres avis'}`, () => aabnAvis(rensAvis(k.data), {somFil: k.gemtSomFil, start: 'artikler'}), 'vigtig') : null,
         knap('Start en ny avis', async () => { if (await maaErstatte()) aabnAvis(nyAvis()); }, k ? '' : 'vigtig'),
@@ -359,6 +393,41 @@
     return rensAvis(j);
   }
 
-  if (location.hash === '#artikel') hentKladde('artikel').then(a => a && !a.gemtSomFil ? visStart() : aabnArtikel({...nyAvis(), udgave: '', artikler: [nyArtikel()]}));
+  // ---------- telefonens side (åbnes med QR-koden) ----------
+  async function visTelefon() {
+    const side = (...x) => app.replaceChildren(el('main', {class: 'telefon'}, el('div', {class: 'afsender'}, 'MinSkoleNyt'), ...x));
+    const brugt = () => side(el('h1', {}, 'Koden virker ikke længere'), el('p', {}, 'Den er brugt eller udløbet. Tryk på “Fra mobil” på computeren, og scan den nye kode.'));
+    const p = Mobil.adresse(); if (!p) return brugt();
+    side(el('p', {}, 'Et øjeblik …'));
+    try { if (!(await Mobil.erAaben(p))) return brugt(); }
+    catch { return side(el('h1', {}, 'Ingen forbindelse'), el('p', {}, 'Tjek, at telefonen er på nettet.'), knap('Prøv igen', visTelefon, 'vigtig')); }
+    const st = el('p', {class: 'status-linje', role: 'status'});
+    let klar = null, url = '';
+    const billedet = el('img', {alt: 'Det valgte billede', hidden: true});
+    const send = knap('Send til computeren', async () => {
+      send.disabled = true; st.textContent = 'Sender …';
+      try {
+        if (!(await Mobil.send(p, klar))) return brugt();
+        URL.revokeObjectURL(url);
+        side(el('h1', {}, 'Billedet er sendt'), el('p', {}, 'Det dukker op på computeren om et øjeblik. Du kan lukke siden her.'));
+      } catch { send.disabled = false; st.textContent = 'Billedet kom ikke afsted. Tjek forbindelsen, og prøv igen.'; }
+    }, 'vigtig', {hidden: true});
+    const vaelg = filknap('Tag eller vælg et billede', 'image/*', async ([f]) => {
+      st.textContent = 'Gør billedet klar …';
+      try {
+        klar = await klargoer(f, 1500, 'image/jpeg', true);
+        URL.revokeObjectURL(url); url = URL.createObjectURL(klar); billedet.src = url; billedet.hidden = send.hidden = false;
+        vaelg.classList.remove('vigtig'); vaelg.firstChild.data = 'Vælg et andet'; st.textContent = '';
+      } catch { st.textContent = 'Billedet kan ikke åbnes. Prøv et andet.'; }
+    }, {kl: 'vigtig'});
+    side(el('h1', {}, 'Send et foto til avisen'), billedet, send, vaelg, st,
+      el('div', {class: 'husk'}, el('h2', {}, 'Før du sender'), el('ul', {},
+        el('li', {}, 'Har alle, der kan genkendes, sagt ja?'), el('li', {}, 'Er der navne eller adresser i baggrunden?'))),
+      el('p', {class: 'hjaelp'}, 'Billedet gøres mindre, og oplysninger om sted fjernes. Det låses på telefonen, så kun computeren med QR-koden kan åbne det.'));
+  }
+  addEventListener('hashchange', () => { if (location.hash.startsWith('#foto=')) location.reload(); });
+
+  if (location.hash.startsWith('#foto=')) visTelefon();
+  else if (location.hash === '#artikel') hentKladde('artikel').then(a => a && !a.gemtSomFil ? visStart() : aabnArtikel({...nyAvis(), udgave: '', artikler: [nyArtikel()]}));
   else visStart();
 })();
