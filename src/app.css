@@ -8,7 +8,7 @@ h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; line-hei
 p{margin:0}
 :focus-visible{outline:3px solid var(--tusch); outline-offset:2px}
 button,input,textarea,select{font:inherit; color:inherit}
-.knap{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 16px; border:1px solid var(--kant); border-radius:8px; background:var(--flade2); font-weight:700; line-height:1.2; cursor:pointer; text-align:center}
+.knap{position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 16px; border:1px solid var(--kant); border-radius:8px; background:var(--flade2); font-weight:700; line-height:1.2; cursor:pointer; text-align:center}
 .knap:hover{border-color:var(--svag)}
 .knap.vigtig{background:var(--tusch); border-color:var(--tusch); color:var(--paa-tusch)}
 .knap.vigtig:hover{background:#ffe470}
@@ -30,7 +30,7 @@ label.knap:focus-within{outline:3px solid var(--tusch); outline-offset:2px}
 .start .andre p{color:var(--svag); margin-bottom:12px}
 
 /* Arbejdsbordet */
-.bordet{height:100vh; height:100dvh; display:grid; grid-template-rows:auto 1fr; grid-template-columns:minmax(380px,470px) 1fr}
+.bordet{position:fixed; inset:0; overflow:hidden; display:grid; grid-template-rows:auto 1fr; grid-template-columns:minmax(380px,470px) 1fr}
 .top{grid-column:1 / -1; display:flex; align-items:center; gap:8px; padding:9px 16px; background:var(--flade); flex-wrap:wrap}
 .top .hjem{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:21px; letter-spacing:-.02em; padding-left:0}
 .top .hjem:hover{background:none; color:var(--tusch)}

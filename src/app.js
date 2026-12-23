@@ -2,13 +2,13 @@
   const app = document.getElementById('app');
   const {RUBRIK, SKRIFT} = Avis;
   const FARVER = [['#1f4fbf','Blå'],['#c8321f','Rød'],['#1d6b45','Grøn'],['#7a2d82','Lilla'],['#f2a900','Gul'],['#00798c','Petrol'],['#222222','Sort']];
-  const PAPIR = [['#f1f1ec','Avispapir'],['#ffffff','Hvid'],['#fdebdf','Fersken'],['#e8f0f8','Lyseblå'],['#e9f3e6','Lysegrøn']];
+  const PAPIR = [['#f4f6f8','Lysegrå'],['#ffffff','Hvid'],['#f1f1ec','Varm grå'],['#fdebdf','Fersken'],['#e8f0f8','Lyseblå'],['#e9f3e6','Lysegrøn'],['#161c23','Mørk']];
   const TYPENAVN = {...RUBRIK, egen: 'Egen rubrik …'};
   const iDag = () => { const t = new Date(); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 
   // ---------- data ----------
   const nyArtikel = (type = 'nyhed') => ({type, rubrik: '', titel: '', af: '', tekst: '', svar: '', billede: '', billedtekst: ''});
-  const nyAvis = () => ({navn: '', skole: '', motto: '', udgave: 'Nr. 1', dato: iDag(), redaktion: '', logo: '', accent: '#1f4fbf', papir: '#f1f1ec', skrift: 'moderne',
+  const nyAvis = () => ({navn: '', skole: '', motto: '', udgave: 'Nr. 1', dato: iDag(), redaktion: '', logo: '', accent: '#1f4fbf', papir: '#f4f6f8', skrift: 'moderne',
     forside: {overskrift: '', tekst: '', billede: '', billedtekst: ''}, artikler: []});
 
   // Filer kan komme fra hvem som helst: tag kun de felter, vi kender, og kun rigtige billeder
@@ -25,7 +25,7 @@
       artikler: (Array.isArray(d.artikler) ? d.artikler : []).slice(0, 200).map(rensArtikel)};
   }
 
-  let d = null, tilstand = 'avis', fane = 'udseende', aaben = -1, gemtSomFil = true, tjekket = false, eksempel = false;
+  let d = null, tilstand = 'avis', fane = 'udseende', aaben = -1, laesTop = false, gemtSomFil = true, tjekket = false, eksempel = false;
 
   // ---------- kladde i browseren (IndexedDB) ----------
   const db = () => new Promise((ok, nej) => { const r = indexedDB.open('minskolenyt', 1); r.onupgradeneeded = () => r.result.createObjectStore('kladder'); r.onsuccess = () => ok(r.result); r.onerror = () => nej(r.error); });
@@ -185,10 +185,10 @@
       felt(d, 'skole', 'Skolens navn', {eks: 'fx Bakkeskolen'}),
       billedfelt(d, 'logo', 'Logo', {logo: true, hjaelp: 'Valgfrit. PNG med gennemsigtig baggrund ser bedst ud.'}),
       farvefelt('accent', 'Avisens farve', FARVER),
-      farvefelt('papir', 'Papirets farve', PAPIR),
+      farvefelt('papir', 'Baggrund', PAPIR),
       el('div', {class: 'felt', role: 'group', 'aria-label': 'Overskrifternes skrift'}, el('div', {class: 'navn-paa-felt'}, 'Overskrifternes skrift'), skrifter),
       el('div', {class: 'to'}, felt(d, 'udgave', 'Udgave', {eks: 'fx Nr. 1'}), felt(d, 'dato', 'Dato', {type: 'date'})),
-      felt(d, 'motto', 'Motto', {eks: 'fx Skrevet af 5. klasse', hjaelp: 'Valgfrit. Står ud for datoen.'}),
+      felt(d, 'motto', 'Motto', {eks: 'fx Skrevet af 5. klasse', hjaelp: 'Valgfrit. Står øverst ved siden af datoen.'}),
       felt(d, 'redaktion', 'Hvem er med i redaktionen?', {eks: 'fx Alma, Noah og Sofia', hjaelp: 'Valgfrit. Står nederst. Brug kun fornavne.'}),
       knap('Videre til forsiden', () => skiftFane('forside'), 'vigtig')];
   }
@@ -225,12 +225,12 @@
         el('div', {class: 'raek'},
           el('span', {class: 'greb', draggable: 'true', 'aria-hidden': 'true', title: 'Træk for at flytte', ondragstart: e => { fra = i; e.dataTransfer.setData('text/plain', ''); e.target.closest('li').classList.add('traekkes'); },
             ondragend: e => { fra = -1; e.target.closest('li')?.classList.remove('traekkes'); }}, '⋮⋮'),
-          el('button', {type: 'button', class: 'aabn', 'aria-expanded': String(i === aaben), onclick: () => { aaben = i === aaben ? -1 : i; tegnPanel(); if (aaben >= 0) rul(i); }},
+          el('button', {type: 'button', class: 'aabn', 'aria-expanded': String(i === aaben), onclick: () => { aaben = i === aaben ? -1 : i; tegnPanel(); visNu(); }},
             el('small', {}, (a.type === 'egen' ? a.rubrik : RUBRIK[a.type]) || 'Artikel', a.af ? ' · ' + a.af : ''), el('b', {}, a.titel || 'Uden overskrift')),
           knap('↑', () => flyt(i, i - 1), 'let pil', {'aria-label': 'Flyt op', disabled: i === 0}),
           knap('↓', () => flyt(i, i + 1), 'let pil', {'aria-label': 'Flyt ned', disabled: i === L.length - 1})),
         i === aaben ? el('div', {class: 'krop'}, artikelfelter(a, tegnPanel),
-          el('div', {class: 'fod'}, knap('Færdig', () => { aaben = -1; tegnPanel(); }), knap('Slet artiklen', () => { L.splice(i, 1); aaben = -1; aendret(); tegnPanel(); besked('Artiklen er slettet.', () => { L.splice(i, 0, a); aendret(); tegnPanel(); }); }, 'let'))) : null))),
+          el('div', {class: 'fod'}, knap('Færdig', () => { aaben = -1; tegnPanel(); visNu(); }), knap('Slet artiklen', () => { L.splice(i, 1); aaben = -1; aendret(); tegnPanel(); besked('Artiklen er slettet.', () => { L.splice(i, 0, a); aendret(); tegnPanel(); }); }, 'let'))) : null))),
       el('div', {class: 'tilfoej'},
         knap('Skriv ny artikel', () => { L.push(nyArtikel()); aaben = L.length - 1; aendret(); tegnPanel(); document.querySelector('.liste li.aaben')?.scrollIntoView({block: 'start'}); }, 'vigtig'),
         filknap('Hent elevartikler', '.json,application/json', hentArtikler, {flere: true})),
@@ -245,7 +245,7 @@
       ...({udseende: faneUdseende, forside: faneForside, artikler: faneArtikler})[fane]().filter(Boolean));
     p.scrollTop = y;
   }
-  function skiftFane(f) { fane = f; tegnPanel(); document.querySelector('.panel').scrollTop = 0; if (f !== 'artikler') rul(f); }
+  function skiftFane(f) { fane = f; laesTop = false; ramme()?.contentWindow.Avis?.nulstil(); tegnPanel(); document.querySelector('.panel').scrollTop = 0; visNu(); }
 
   // ---------- forhåndsvisning ----------
   const css = () => document.getElementById('avis-css').textContent, js = () => document.getElementById('avis-js').textContent;
@@ -256,28 +256,33 @@
   const ramme = () => document.querySelector('.visning iframe');
   let visUr;
   function vis() { clearTimeout(visUr); visUr = setTimeout(visNu, 120); }
-  function visNu() { clearTimeout(visUr); const v = ramme()?.contentWindow; if (v?.Avis && d) v.Avis.tegn(d, v.document.querySelector('.ark')); }
-  function rul(maal) { const v = ramme()?.contentDocument?.querySelector(`[data-gaa="${maal}"]`); v?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); }
-  function gaaTil(m) {
-    document.querySelector('.bordet').classList.replace('se', 'skriv'); mobilknapper();
+  // Er en artikel åben i redaktionen, vises den også åben i avisen
+  const aabenHistorie = () => tilstand === 'artikel' ? 'h-0' : fane === 'artikler' && aaben >= 0 ? 'h-' + aaben : fane === 'forside' && laesTop ? 'h-forside' : null;
+  function visNu() { clearTimeout(visUr); const v = ramme()?.contentWindow; if (v?.Avis && d) v.Avis.tegn(d, v.document.querySelector('.ark'), aabenHistorie()); }
+  function gaaTil(id) {   // klik i avisen
     if (tilstand === 'artikel') return;
-    if (m === 'udseende' || m === 'forside') { fane = m; tegnPanel(); document.querySelector('.panel').scrollTop = 0; }
-    else { fane = 'artikler'; aaben = +m; tegnPanel(); document.querySelector('.liste li.aaben')?.scrollIntoView({block: 'start'}); }
+    laesTop = id === 'h-forside';
+    if (id === null) aaben = -1;
+    else if (id === 'udseende' || laesTop) { fane = laesTop ? 'forside' : id; aaben = -1; }
+    else { fane = 'artikler'; aaben = +id.slice(2); }
+    tegnPanel(); visNu();
+    if (aaben >= 0) document.querySelector('.liste li.aaben')?.scrollIntoView({block: 'start'}); else if (id !== null) document.querySelector('.panel').scrollTop = 0;
   }
   function nyRamme() {
     return el('iframe', {title: 'Sådan ser avisen ud', srcdoc: hoved(['moderne', 'klassisk', 'legende']) + `<body class="redaktion"><div class="ark"></div><script>${js()}</${lukScript}></body></html>`,
-      onload: e => { e.target.contentDocument.addEventListener('click', k => { const m = k.target.closest('[data-gaa]'); if (m) { k.preventDefault(); gaaTil(m.dataset.gaa); } }); visNu(); }});
+      onload: e => { e.target.contentWindow.Avis.start(gaaTil); visNu(); }});
   }
 
   // ---------- udgiv ----------
   // Webfilen er tegnet færdig på forhånd, så den også kan læses, hvis JavaScript er slået fra
   function webfil() {
+    const v = ramme().contentWindow; v.Avis.nulstil(); v.Avis.tegn(d, v.document.querySelector('.ark'), null);
+    const ark = v.document.querySelector('.ark').cloneNode(true);
+    ark.querySelectorAll('.skjult').forEach(e => e.classList.remove('skjult'));
     visNu();
-    const ark = ramme().contentDocument.querySelector('.ark').cloneNode(true);
-    ark.querySelectorAll('[data-gaa]').forEach(e => { e.removeAttribute('data-gaa'); e.style.gridRowEnd = ''; if (!e.getAttribute('style')) e.removeAttribute('style'); e.classList.remove('bred'); });
     const hold = el('div'); hold.append(document.importNode(ark, true));
     const t = el('title', {}, d.navn || 'MinSkoleNyt'), k = el('body', {style: Avis.stil(d)});
-    return hoved([d.skrift]) + t.outerHTML + `\n</head>\n` + k.outerHTML.replace('</body>', '') + hold.innerHTML + `\n<script>${js()}\nAvis.forbedr(); Avis.zoom();</${lukScript}>\n</body>\n</html>\n`;
+    return hoved([d.skrift]) + t.outerHTML + `\n</head>\n` + k.outerHTML.replace('</body>', '') + hold.innerHTML + `\n<script>${js()}\nAvis.forbedr(); Avis.start();</${lukScript}>\n</body>\n</html>\n`;
   }
   async function udskriv() {
     visNu(); const v = ramme().contentWindow;
@@ -286,12 +291,12 @@
   }
   function udgiv() {
     const REGLER = ['En voksen har læst det hele igennem.', 'Alle, der kan genkendes på billeder eller i historier, har sagt ja. For børn er det aftalt, som skolen plejer.', 'Der er ingen efternavne, adresser eller navneskilte, heller ikke i baggrunden af billederne.', 'Vi har selv lavet billederne eller har lov til at bruge dem.'];
-    const pdf = knap('Lav PDF eller print', async () => { b.close(); await udskriv(); }, 'vigtig'), web = knap('Hent webfil', () => { hent(webfil(), `${filnavn(d.navn, 'minskolenyt')}-${d.dato}.html`, 'text/html'); besked('Webfilen er gemt under Overførsler.'); });
+    const pdf = knap('Lav PDF eller print', async () => { b.close(); await udskriv(); }), web = knap('Hent webavis', () => { hent(webfil(), `${filnavn(d.navn, 'minskolenyt')}-${d.dato}.html`, 'text/html'); besked('Webavisen er gemt under Overførsler.'); }, 'vigtig');
     const kryds = REGLER.map(t => el('label', {class: 'tjek'}, el('input', {type: 'checkbox', checked: tjekket, onchange: opd}), el('span', {}, t)));
     function opd() { tjekket = kryds.every(k => k.firstChild.checked); pdf.disabled = web.disabled = !tjekket; }
     const b = el('dialog', {class: 'boks', 'aria-label': 'Udgiv avisen'}, el('h2', {}, 'Udgiv avisen'), el('p', {}, 'Sæt kryds, når I har tjekket det.'), kryds,
-      el('div', {class: 'udvej', style: 'margin-top:12px'}, el('h3', {}, 'PDF eller papir'), el('p', {}, 'Bedst til Aula, Teams og print. Vælg “Gem som PDF” som printer i det vindue, der åbner.'), pdf),
-      el('div', {class: 'udvej'}, el('h3', {}, 'Webfil'), el('p', {}, 'Hele avisen i én fil, som kan lægges på en hjemmeside eller åbnes i en browser.'), web),
+      el('div', {class: 'udvej', style: 'margin-top:12px'}, el('h3', {}, 'Webavis'), el('p', {}, 'Hele avisen i én fil, som kan lægges på en hjemmeside eller åbnes i en browser.'), web),
+      el('div', {class: 'udvej'}, el('h3', {}, 'PDF eller papir'), el('p', {}, 'Bedst til Aula, Teams og print. Avisen bliver sat op i spalter. Vælg “Gem som PDF” som printer i det vindue, der åbner.'), pdf),
       el('div', {class: 'valg'}, knap('Luk', () => b.close(), 'let')));
     opd(); b.addEventListener('close', () => b.remove()); document.body.append(b); b.showModal();
   }
@@ -312,7 +317,7 @@
       el('section', {class: 'panel', 'aria-label': 'Redigér'}), el('section', {class: 'visning', 'aria-label': 'Forhåndsvisning'}, nyRamme())));
     mobilknapper(); tegnPanel(); status();
   }
-  function aabnAvis(data, {somFil = false, eks = false, start = 'udseende'} = {}) { tilstand = 'avis'; d = data; gemtSomFil = somFil; eksempel = eks; fane = start; aaben = -1; tjekket = false; visBord(); gemKladde(); }
+  function aabnAvis(data, {somFil = false, eks = false, start = 'udseende'} = {}) { tilstand = 'avis'; d = data; gemtSomFil = somFil; eksempel = eks; fane = start; aaben = -1; laesTop = false; tjekket = false; visBord(); gemKladde(); }
   function aabnArtikel(data, somFil = false) { tilstand = 'artikel'; eksempel = false; d = data; gemtSomFil = somFil; visBord(); gemKladde(); }
 
   async function nyUdgave() {

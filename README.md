@@ -16,7 +16,7 @@ Link til elever, der kun skal skrive en artikel: `…/minskolenyt/#artikel`
 2. Skriv **forsiden** og **artiklerne**. Avisen vises ved siden af. Klik på noget i avisen for at rette det.
 3. Elever kan skrive på egne computere: **Skriv en artikel → Gem artiklen**. Læreren vælger **Hent elevartikler** og tager alle filerne på én gang.
 4. **Gem avisen** laver en `.json`-fil, som kan åbnes igen på en hvilken som helst computer.
-5. **Udgiv** laver en PDF (via browserens printvindue) eller en webfil med hele avisen.
+5. **Udgiv** laver en webavis i én fil, hvor man klikker sig ind på artiklerne, eller en PDF i avisspalter (via browserens printvindue).
 6. **Ny udgave** beholder navn, logo og farver og tæller nummeret op.
 
 ## Data
@@ -33,7 +33,7 @@ Ret filerne i `src/`, og kør `python3 byg.py`. Så bliver `index.html` bygget p
 
 | Fil | Indhold |
 |---|---|
-| `src/avis.css`, `src/avis.js` | Selve avisen, på skærm og papir |
+| `src/avis.css`, `src/avis.js` | Selve avisen: webmedie på skærmen, spalter på papir |
 | `src/app.css`, `src/app.js` | Redaktionen og startsiden |
 | `src/eksempel.json`, `src/*.svg` | Eksempelavisen (opdigtet) |
 | `fonts/` | Atkinson Hyperlegible, Bricolage Grotesque, Young Serif og Titan One (SIL Open Font License) |

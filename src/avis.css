@@ -1,88 +1,149 @@
-/* Selve avisen: det læserne ser, både på skærm og på papir */
+/* Selve avisen. På skærmen er den et webmedie, på papir en avis med spalter. */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
-body{margin:0; background:var(--papir); color:#1c1c1a; font:400 17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;
+body{margin:0; background:var(--papir); color:var(--blaek); font:400 17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;
   -webkit-print-color-adjust:exact; print-color-adjust:exact; overflow-wrap:break-word}
-.ark{max-width:1080px; margin:0 auto; padding:22px 20px 48px; container-type:inline-size}
-h1,h2,.navn{font-family:var(--skrift),"Atkinson Hyperlegible",sans-serif; font-weight:var(--vaegt); text-wrap:balance}
-:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+.ark{container-type:inline-size}
+h2,.navn{font-family:var(--skrift),"Atkinson Hyperlegible",sans-serif; font-weight:var(--vaegt); text-wrap:balance; margin:0}
+h2 a{color:inherit; text-decoration:none}
+p{margin:0; white-space:pre-line}
+figure{margin:0}
+figure img{display:block; width:100%; height:auto}
+.rubrik,.af{font-weight:700}
+.navnerække{display:flex; align-items:center}
+.navnerække img{flex:none; object-fit:contain}
 
-/* Avishoved */
-.baand{background:var(--accent); color:var(--paa-accent); display:flex; justify-content:space-between; gap:16px; padding:7px 14px; font-weight:700; font-size:15px}
-.baand span:last-child{text-align:right}
-.navnerække{display:flex; align-items:center; gap:clamp(12px,2.4cqw,26px); padding:clamp(12px,2.2cqw,22px) 0}
-.navnerække img{flex:none; max-height:clamp(54px,12cqw,124px); max-width:24cqw; object-fit:contain}
-.navn{margin:0; line-height:1; letter-spacing:-.015em; flex:1; min-width:0;
-  font-size:min(126px, calc(var(--plads) * 1cqw / var(--tegn) / var(--bredde)))}
-.motto{border-top:2px solid; border-bottom:2px solid; padding:6px 0; display:flex; justify-content:space-between; gap:4px 20px; flex-wrap:wrap; font-size:15px}
-.motto b{font-weight:700}
+@media screen{
+  :focus-visible{outline:3px solid var(--accent-tekst); outline-offset:3px}
+  .top :focus-visible{outline-color:var(--paa-accent)}
+  .inde{max-width:1240px; margin:0 auto; padding-left:clamp(16px,3cqw,32px); padding-right:clamp(16px,3cqw,32px)}
 
-/* Forsidehistorien */
-.forside{padding:26px 0 24px; border-bottom:2px solid}
-.forside h1{font-size:clamp(34px,6.4cqw,66px); line-height:1.03; letter-spacing:-.02em; margin:0 0 14px}
-.forside p{font-size:clamp(18px,2cqw,21px); line-height:1.45; margin:0; white-space:pre-line; max-width:62ch}
-.forside figure{margin:0}
-@container (min-width:700px){
-  .forside.med-billede{display:grid; grid-template-columns:1.35fr 1fr; gap:14px 30px; grid-template-rows:auto 1fr}
-  .forside.med-billede figure{grid-row:1 / 3; order:-1}
-  .forside.med-billede h1{font-size:clamp(32px,5cqw,54px); margin:0}
+  /* Topbjælke og menu */
+  .top{background:var(--accent); color:var(--paa-accent)}
+  .top .inde{display:flex; align-items:center; justify-content:space-between; gap:8px 28px; flex-wrap:wrap; padding-top:16px; padding-bottom:16px}
+  .navnerække{gap:16px; min-width:0}
+  .navnerække img{max-height:60px; max-width:120px}
+  .navn{font-size:clamp(30px,4.4cqw,50px); line-height:1; letter-spacing:-.025em}
+  .info{font-size:15px; line-height:1.4}
+  .info b{display:block}
+  .info span:not(:last-child,:empty){margin-right:14px}
+  .menu{position:sticky; top:0; z-index:5; background:var(--papir); border-bottom:1px solid var(--streg)}
+  html:not(.js) .menu{display:none}
+  .menu .inde{display:flex; gap:clamp(16px,2.4cqw,30px); overflow-x:auto; scrollbar-width:none}
+  .menu button{flex:none; font:inherit; font-weight:700; color:inherit; background:none; border:0; border-bottom:4px solid transparent; padding:12px 0 9px; cursor:pointer}
+  .menu button:hover{color:var(--accent-tekst)}
+  .menu button[aria-pressed=true]{border-color:var(--accent-tekst)}
+
+  /* Forsiden: tophistorien fylder hele bredden, resten står i tre spor */
+  .historier{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 26px; padding-top:26px; padding-bottom:56px; grid-auto-flow:row dense}
+  .historie{position:relative; display:flex; flex-direction:column; align-items:flex-start; min-width:0}
+  .historie figure{width:100%}
+  .historie h2{font-size:25px; line-height:1.12; letter-spacing:-.015em; margin-bottom:7px}
+  .rubrik{font-size:15px; color:var(--accent-tekst); margin-bottom:3px}
+  .af{font-size:15px; color:var(--svag); font-weight:400; margin-top:8px}
+  .tekst{width:100%}
+  figcaption{font-size:15px; line-height:1.4; color:var(--svag); margin-top:7px}
+  .js .historie h2 a::after{content:""; position:absolute; inset:0}
+  .js .historie h2 a:hover{text-decoration:underline; text-decoration-thickness:.09em; text-underline-offset:.12em}
+  .laes,.tilbage,.flere{display:none}
+  .js .historie:not(.aktiv) figcaption{display:none}
+  .js .historie:not(.aktiv) figure img{aspect-ratio:3/2; object-fit:cover}
+  .js .historie:not(.aktiv):not(.hel) .tekst p{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden}
+  .js .historie:not(.aktiv):not(.hel) .tekst p ~ p{display:none}
+  .historie p + p{margin-top:.9em}
+  .historie figure{margin-bottom:12px}
+  .historie.stor{grid-column:span 2}
+  .historie.stor h2{font-size:clamp(27px,3.3cqw,40px)}
+  .js .historie.stor:not(.aktiv) figure img{aspect-ratio:16/9}
+  .js .historie.hoej:not(.aktiv){grid-row:span 2}
+  .js .historie.hoej:not(.aktiv) figure{flex:1; min-height:0}
+  .js .historie.hoej:not(.aktiv) figure img{height:100%; aspect-ratio:4/5}
+  /* Historier uden billede får farve i stedet */
+  .historie.ord:not(.aktiv):not(.topp){background:var(--flade); padding:20px 20px 18px; border-radius:6px}
+  .historie.ord:not(.aktiv):not(.topp) h2{font-size:28px}
+  .historie.ord .af{margin-top:auto; padding-top:10px}
+  .historie.gaade:not(.aktiv):not(.med){background:var(--accent); color:var(--paa-accent)}
+  .historie.gaade:not(.aktiv):not(.med) :is(.rubrik,.af,.svar summary){color:inherit}
+
+  .historie.topp{grid-column:1 / -1}
+  .historie.topp h2{font-size:clamp(34px,6cqw,72px); line-height:1.02; letter-spacing:-.03em; margin-bottom:12px}
+  .historie.topp .tekst p{font-size:clamp(18px,1.8cqw,21px); max-width:60ch}
+  .js .historie.topp:not(.aktiv) figure{margin:0}
+  .js .historie.topp:not(.aktiv) figure img{aspect-ratio:auto; height:clamp(230px,44cqw,540px); border-radius:6px}
+  .js .historie.topp.med:not(.aktiv) .tekst{position:relative; background:var(--papir); width:min(760px,88%); margin-top:clamp(-120px,-8cqw,-40px); padding:clamp(16px,2.4cqw,28px) clamp(16px,2.6cqw,32px) 0 0; border-top-right-radius:6px}
+  .js .historie.topp:not(.aktiv) .laes{display:block; font-weight:700; color:var(--accent-tekst); margin-top:10px}
+  .historie.topp.ord:not(.aktiv){background:var(--flade); padding:clamp(22px,4cqw,48px); border-radius:6px}
+
+  .svar{margin-top:8px}
+  .svar summary{cursor:pointer; font-weight:700; color:var(--accent-tekst); padding:6px 0}
+  .svar-print{display:none}
+  .tom{grid-column:1 / -1; color:var(--svag); font-size:20px; padding:30px 0}
+
+  /* Når man har åbnet en historie */
+  .laeser .historier{padding-top:18px}
+  .laeser .tilbage{display:block; order:-3; grid-column:1 / -1; justify-self:start; font:inherit; font-weight:700; color:var(--accent-tekst); background:none; border:0; padding:8px 0; margin-bottom:-22px; cursor:pointer}
+  .laeser .tilbage:hover{text-decoration:underline}
+  .laeser .aktiv{order:-2; grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,760px); justify-content:center; padding-bottom:26px}
+  .laeser .aktiv .tekst{display:contents}
+  .laeser .aktiv .rubrik{order:-4; font-size:17px}
+  .laeser .aktiv h2{order:-3; font-size:clamp(34px,5.6cqw,62px); line-height:1.04; letter-spacing:-.028em; margin-bottom:12px}
+  .laeser .aktiv h2 a{pointer-events:none} .laeser .aktiv h2 a::after{content:none !important}
+  .laeser .aktiv .af{order:-2; margin:0 0 18px; padding:0; font-size:17px}
+  .laeser .aktiv figure{order:-1; margin-bottom:24px}
+  .laeser .aktiv figure img{border-radius:6px; max-height:86vh; object-fit:contain; object-position:left; cursor:zoom-in}
+  .laeser .aktiv p{font-size:20px; line-height:1.6; max-width:none}
+  .laeser .har-flere .flere{display:block; order:-1; grid-column:1 / -1; font-size:26px; border-top:4px solid var(--accent); padding-top:14px; margin-bottom:-14px}
+  .laeser .topp:not(.aktiv){grid-column:span 2}
+  .laeser .topp:not(.aktiv) h2{font-size:clamp(27px,3.3cqw,40px)}
+  .laeser .topp:not(.aktiv) .tekst p{font-size:17px}
+  .js .laeser .topp:not(.aktiv) figure img{height:auto !important; aspect-ratio:16/9 !important}
+  body:not(.laeser) .skjult{display:none}
+
+  .bund{border-top:1px solid var(--streg); color:var(--svag); font-size:15px}
+  .bund .inde{display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 24px; padding-top:18px; padding-bottom:30px}
+
+  @media (max-width:900px){ .historier{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:600px){
+    .historier{grid-template-columns:minmax(0,1fr); gap:30px} .historie.stor,.laeser .topp:not(.aktiv){grid-column:auto}
+    .top .inde{padding-top:12px; padding-bottom:12px} .info{font-size:14px} .laeser .aktiv p{font-size:19px}
+    .js .historie.topp.med:not(.aktiv) .tekst{width:92%}
+  }
+
+  dialog.stort{border:0; padding:0; background:none; max-width:96vw; max-height:96vh; color:#fff; text-align:center}
+  dialog.stort::backdrop{background:rgba(12,14,16,.93)}
+  dialog.stort img{max-width:94vw; max-height:84vh; display:block; margin:0 auto 10px}
+  dialog.stort button{font:inherit; font-weight:700; padding:9px 20px; border:0; border-radius:6px; background:#fff; color:#111; cursor:pointer}
+  .redaktion .top{cursor:pointer}
 }
-@container (max-width:699.9px){ .forside.med-billede figure{margin-bottom:14px} .forside.med-billede{display:flex; flex-direction:column} }
-
-/* Artikler. Uden JavaScript og på papir: almindelige avisspalter */
-.spalter{columns:3 260px; column-gap:30px; column-rule:1px solid rgba(0,0,0,.22); padding-top:22px}
-.artikel{margin:0 0 20px; padding-bottom:18px; border-bottom:1px solid rgba(0,0,0,.22); break-inside:avoid}
-.artikel::after{content:""; display:block; clear:both}
-.rubrik{width:fit-content; font-weight:700; font-size:14px; line-height:1.3; padding:2px 8px; background:var(--accent); color:var(--paa-accent); margin-bottom:7px}
-.artikel h2{font-size:26px; line-height:1.12; letter-spacing:-.01em; margin:0 0 8px}
-.artikel p{margin:0 0 8px; white-space:pre-line}
-figure{margin:2px 0 10px}
-figure img{display:block; width:100%; height:auto; background:#fff}
-figcaption{font-size:14px; line-height:1.35; color:#4c4c47; margin-top:5px}
-.af{font-size:15px; font-weight:700; color:var(--accent-tekst)}
-.svar{margin:4px 0 8px}
-.svar summary{cursor:pointer; font-weight:700; color:var(--accent-tekst); padding:4px 0}
-.svar-print{display:none}
-.bund{margin-top:26px; padding-top:10px; border-top:2px solid; font-size:14px; color:#4c4c47; display:flex; justify-content:space-between; gap:6px 20px; flex-wrap:wrap}
-.tom{padding:34px 0; color:#4c4c47; font-size:18px}
-
-/* Med JavaScript: artiklerne pakkes tæt, og lodrette billeder får to spalter */
-.js .spalter{columns:auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:30px; grid-auto-rows:4px; grid-auto-flow:row dense; align-items:start}
-.js .artikel{margin:0}
-.js .artikel.bred{grid-column:span 2}
-.js .artikel.bred figure{float:left; width:47%; margin:2px 22px 8px 0}
-@media (max-width:980px){ .js .spalter{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media (max-width:640px){ .js .spalter{grid-template-columns:minmax(0,1fr)} .js .artikel.bred{grid-column:auto} .baand{font-size:14px; padding:6px 10px} }
-
-/* Klik på et billede: vis det stort */
-.zoom figure img{cursor:zoom-in}
-dialog.stort{border:0; padding:0; background:none; max-width:96vw; max-height:96vh; color:#fff; text-align:center}
-dialog.stort::backdrop{background:rgba(12,14,16,.93)}
-dialog.stort img{max-width:94vw; max-height:84vh; display:block; margin:0 auto 10px}
-dialog.stort button{font:inherit; font-weight:700; padding:9px 20px; border:0; border-radius:6px; background:#fff; color:#111; cursor:pointer}
-
-/* I redaktionen kan man klikke på en artikel for at rette den */
-.redaktion [data-gaa]{cursor:pointer}
-.redaktion [data-gaa]:hover{outline:2px dashed var(--accent); outline-offset:5px}
 
 @page{margin:12mm}
 @media print{
-  body{background:#fff; font-size:10.5pt; line-height:1.42}
-  .ark{max-width:none; padding:0}
-  .spalter,.js .spalter{display:block; columns:3; column-gap:7mm; padding-top:5mm}
-  .js .artikel,.artikel{grid-row:auto !important; margin:0 0 4mm; padding-bottom:3.5mm; break-inside:auto}
-  .js .artikel.kort,.artikel.kort{break-inside:avoid}
-  .js .artikel.bred figure{float:none; width:auto; margin:2px 0 8px}
-  .artikel h2{font-size:15pt; break-after:avoid}
-  .rubrik{font-size:8.5pt; break-after:avoid}
-  .af{font-size:9.5pt; break-before:avoid}
-  figure{break-inside:avoid}
-  .artikel figure img{max-height:95mm; object-fit:contain; object-position:left}
-  .forside{padding:5mm 0; break-inside:avoid}
-  .forside img{max-height:110mm; object-fit:cover}
-  .forside p{font-size:12pt}
-  .artikel p{orphans:3; widows:3}
-  .baand,.motto,.bund,figcaption{font-size:9pt}
-  .svar,dialog.stort{display:none !important}
-  .svar-print{display:block; font-size:8.5pt; transform:rotate(180deg); text-align:left; margin:0 0 2mm}
+  body{background:#fff; color:#1c1c1a; font-size:10.5pt; line-height:1.42}
+  .menu,.laes,.tilbage,.flere,.svar,dialog.stort{display:none !important}
+  .top{display:flex; flex-direction:column}
+  .top .inde{display:contents}
+  .navnerække{gap:5mm; padding:4mm 0}
+  .navnerække img{max-height:26mm; max-width:24cqw}
+  .navn{flex:1; min-width:0; line-height:1; letter-spacing:-.015em; font-size:min(126px, calc(var(--plads) * 1cqw / var(--tegn) / var(--bredde)))}
+  .info{order:-1; background:var(--accent); color:var(--paa-accent); display:flex; gap:0 6mm; padding:1.6mm 3mm; font-size:9pt}
+  .info b{margin-right:auto}
+  .historier{columns:3; column-gap:7mm; column-rule:.3mm solid #bbb; border-top:.5mm solid; padding-top:5mm}
+  .historie{margin:0 0 4mm; padding-bottom:3.5mm; border-bottom:.3mm solid #bbb}
+  .historie.kort{break-inside:avoid}
+  .rubrik{width:fit-content; background:var(--accent); color:var(--paa-accent); font-size:8.5pt; padding:.4mm 2mm; margin-bottom:1.6mm; break-after:avoid}
+  .historie h2{font-size:15pt; line-height:1.12; letter-spacing:-.01em; margin-bottom:2mm; break-after:avoid}
+  .historie p{orphans:3; widows:3; margin-bottom:2mm}
+  .af{font-size:9.5pt; color:var(--accent-print); break-before:avoid}
+  figure{break-inside:avoid; margin-bottom:2.5mm}
+  figure img{max-height:95mm; object-fit:contain; object-position:left}
+  figcaption{font-size:9pt; color:#4c4c47; margin-top:1mm}
+  .historie.topp{column-span:all; break-inside:avoid; border-bottom:.5mm solid #1c1c1a; padding-bottom:5mm; margin-bottom:5mm}
+  .topp.med{display:grid; grid-template-columns:1.35fr 1fr; gap:6mm; align-items:start}
+  .topp .rubrik{display:none}
+  .topp h2{font-size:27pt; line-height:1.04; letter-spacing:-.02em; margin-bottom:3mm}
+  .topp:not(.med) h2{font-size:36pt}
+  .topp p{font-size:12pt}
+  .topp figure{margin:0} .topp figure img{max-height:110mm}
+  .svar-print{font-size:8.5pt; transform:rotate(180deg); margin:0 0 2mm}
+  .bund .inde{display:flex; justify-content:space-between; gap:6mm; border-top:.5mm solid; padding-top:2mm; font-size:9pt; color:#4c4c47}
 }
