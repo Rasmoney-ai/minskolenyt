@@ -4,7 +4,9 @@ Lav en skoleavis i browseren. Ingen konto, ingen server og ingen database. Det e
 
 ## Læg den på nettet
 
-Upload **`index.html`** til en mappe, fx `kodelaboratoriet.dk/minskolenyt/`. Det er hele værktøjet, også skrifttyperne. Man kan også åbne filen direkte fra sin egen computer.
+**Med automatisk opdatering (sådan kører kodelaboratoriet.dk/minskolenyt):** Læg `server/index.php` i en mappe på et webhotel med PHP. Den henter selv `index.html` fra `main` her på GitHub og tjekker for nyt, når siden bliver besøgt. En ændring er ude efter højst cirka 10 minutter. Alt, hvad der kommer på `main`, går altså direkte på nettet.
+
+**Uden:** Upload `index.html`. Det er hele værktøjet, også skrifttyperne. Man kan også åbne filen direkte fra sin egen computer.
 
 Link til elever, der kun skal skrive en artikel: `…/minskolenyt/#artikel`
 
