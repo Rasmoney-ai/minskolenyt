@@ -1,0 +1,9 @@
+{"navn":"Frikvarteret","skole":"Eksempelskolen","motto":"Skrevet af 5. klasse","udgave":"Nr. 3","redaktion":"Alma, Noah, Sofia og Malik","accent":"#c8321f","papir":"#f1f1ec","skrift":"moderne",
+"forside":{"overskrift":"Skolens høns er stukket af igen","tekst":"Tirsdag morgen var hønsegården tom. Efter 20 minutters jagt blev alle fire høns fundet i skolens cykelskur.\n\n”De sad helt stille på en bagagebærer,” siger pedel Bent, som nu vil sætte en ny lås på lågen.","billedtekst":"To af de fire høns på fri fod."},
+"artikler":[
+{"type":"interview","titel":"Kokken svarer: Derfor er der altid gulerødder","af":"Noah","tekst":"Hvor mange gulerødder bruger I på en uge?\nCirka 30 kilo. De fleste bliver spist rå.\n\nHvad er den mest populære ret?\nLasagne. Den dag er der aldrig rester.\n\nHvad kan du selv bedst lide?\nRugbrød med æg. Hver dag."},
+{"type":"tegning","titel":"Når det regner på havets bund","af":"Sofia","tekst":"","billedtekst":"En blæksprutte med alt for mange støvler."},
+{"type":"sport","titel":"5. klasse vandt i høvdingebold","af":"Malik","tekst":"Finalen mod 6. klasse blev afgjort i sidste sekund. Der stod 7-7, da Alma greb bolden med én hånd.\n\nPokalen står nu i klassen, ved siden af den glemte madpakke."},
+{"type":"gaade","titel":"Hvad er jeg?","af":"Alma","tekst":"Jeg har mange blade, men jeg er ikke et træ. Hvad er jeg?","svar":"En bog."},
+{"type":"anmeldelse","titel":"Den nye klatrevæg får fem stjerner","af":"Sofia","tekst":"Væggen er høj nok til, at det kilder i maven, men lav nok til, at man tør. De grønne greb er de sværeste.\n\nDet eneste minus er køen i det store frikvarter."},
+{"type":"egen","rubrik":"Klassens meningsmåling","titel":"Hvad er bedst i et frikvarter?","af":"Redaktionen","tekst":"Bold: 9 stemmer\nAt snakke: 7 stemmer\nKlatrevæggen: 6 stemmer\nAt være indenfor: 2 stemmer"}]}

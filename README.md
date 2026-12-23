@@ -1,0 +1,41 @@
+# MinSkoleNyt
+
+Lav en skoleavis i browseren. Ingen konto, ingen server og ingen database. Det er den fælles udgave af SVSH NisseNyt: neutral, uden kodeord og med skolens eget navn, logo og farver.
+
+## Læg den på nettet
+
+Upload **`index.html`** til en mappe, fx `kodelaboratoriet.dk/minskolenyt/`. Det er hele værktøjet, også skrifttyperne. Man kan også åbne filen direkte fra sin egen computer.
+
+Link til elever, der kun skal skrive en artikel: `…/minskolenyt/#artikel`
+
+## Sådan bruges den
+
+1. **Start en ny avis**, og giv den navn, logo, farver og skrift.
+2. Skriv **forsiden** og **artiklerne**. Avisen vises ved siden af. Klik på noget i avisen for at rette det.
+3. Elever kan skrive på egne computere: **Skriv en artikel → Gem artiklen**. Læreren vælger **Hent elevartikler** og tager alle filerne på én gang.
+4. **Gem avisen** laver en `.json`-fil, som kan åbnes igen på en hvilken som helst computer.
+5. **Udgiv** laver en PDF (via browserens printvindue) eller en webfil med hele avisen.
+6. **Ny udgave** beholder navn, logo og farver og tæller nummeret op.
+
+## Data
+
+- Tekst og billeder sendes ingen steder hen. Siden har en regel (Content-Security-Policy), der får browseren til at blokere den slags.
+- Kladden huskes i browseren (IndexedDB). Browseren kan rydde den, så gem altid som fil. På delte computere kan kladden slettes fra startsiden.
+- Billeder gøres mindre og tegnes om, så GPS og andre skjulte oplysninger forsvinder. Gif'er bliver til stillbilleder.
+- Skolen har selv ansvaret for det, den udgiver.
+- Webhotellet kan føre en almindelig besøgslog, som for alle andre hjemmesider.
+
+## Ret i koden
+
+Ret filerne i `src/`, og kør `python3 byg.py`. Så bliver `index.html` bygget på ny. Ret ikke direkte i `index.html`.
+
+| Fil | Indhold |
+|---|---|
+| `src/avis.css`, `src/avis.js` | Selve avisen, på skærm og papir |
+| `src/app.css`, `src/app.js` | Redaktionen og startsiden |
+| `src/eksempel.json`, `src/*.svg` | Eksempelavisen (opdigtet) |
+| `fonts/` | Atkinson Hyperlegible, Bricolage Grotesque, Young Serif og Titan One (SIL Open Font License) |
+
+## Ikke med endnu
+
+Spiseseddel, video, upload fra mobil og flere, der skriver i samme avis på én gang.

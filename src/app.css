@@ -1,0 +1,106 @@
+/* Redaktionen: mørkt arbejdsbord, gul overstregningstusch */
+:root{--bord:#18222d; --flade:#22303e; --flade2:#2c3d4e; --kant:#45586b; --tekst:#f2f5f7; --svag:#b4c1cc; --tusch:#ffd93b; --paa-tusch:#1b1b12; --fejl:#ffb3a7}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; background:var(--bord); color:var(--tekst); font:400 17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif}
+[hidden]{display:none !important}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; line-height:1.1; letter-spacing:-.015em; margin:0; text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:3px solid var(--tusch); outline-offset:2px}
+button,input,textarea,select{font:inherit; color:inherit}
+.knap{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 16px; border:1px solid var(--kant); border-radius:8px; background:var(--flade2); font-weight:700; line-height:1.2; cursor:pointer; text-align:center}
+.knap:hover{border-color:var(--svag)}
+.knap.vigtig{background:var(--tusch); border-color:var(--tusch); color:var(--paa-tusch)}
+.knap.vigtig:hover{background:#ffe470}
+.knap.let{background:none; border-color:transparent; padding:8px 10px}
+.knap.let:hover{background:var(--flade2)}
+.knap:disabled{opacity:.4; cursor:not-allowed}
+label.knap:focus-within{outline:3px solid var(--tusch); outline-offset:2px}
+.skjult-fil{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+
+/* Start */
+.start{max-width:1000px; margin:0 auto; padding:clamp(28px,8vh,84px) 22px 48px}
+.start h1{font-size:clamp(42px,8vw,82px); letter-spacing:-.035em}
+.start h1 span{background:var(--tusch); color:var(--paa-tusch); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+.start .indled{font-size:clamp(18px,2.2vw,22px); max-width:36em; margin:20px 0 34px; color:var(--svag)}
+.start .hoved-valg{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:38px}
+.start .hoved-valg .knap{min-height:54px; padding:10px 24px; font-size:19px}
+.start .andre{border-top:1px solid var(--kant); display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:26px 40px; padding-top:26px}
+.start h2{font-size:22px; margin-bottom:6px}
+.start .andre p{color:var(--svag); margin-bottom:12px}
+
+/* Arbejdsbordet */
+.bordet{height:100vh; height:100dvh; display:grid; grid-template-rows:auto 1fr; grid-template-columns:minmax(380px,470px) 1fr}
+.top{grid-column:1 / -1; display:flex; align-items:center; gap:8px; padding:9px 16px; background:var(--flade); flex-wrap:wrap}
+.top .hjem{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:21px; letter-spacing:-.02em; padding-left:0}
+.top .hjem:hover{background:none; color:var(--tusch)}
+.status{color:var(--svag); font-size:15px; margin-right:auto}
+.panel{overflow:auto; padding:0 20px 60px; min-height:0}
+.visning{position:relative; min-height:0; background:#0f161d}
+.visning iframe{width:100%; height:100%; border:0; display:block}
+.faner{display:flex; position:sticky; top:0; background:var(--bord); z-index:2; margin:0 -20px 20px; padding:10px 20px 0; border-bottom:1px solid var(--kant)}
+.faner button{flex:1; background:none; border:0; border-bottom:4px solid transparent; padding:10px 4px; font-weight:700; color:var(--svag); cursor:pointer}
+.faner button[aria-selected=true]{color:var(--tekst); border-color:var(--tusch)}
+.mobilskift{display:none}
+
+/* Felter */
+.felt{margin-bottom:18px}
+.felt > label,.felt > .navn-paa-felt{display:block; font-weight:700; margin-bottom:5px}
+.felt input[type=text],.felt input[type=date],.felt textarea,.felt select{width:100%; min-height:46px; padding:9px 12px; border:1px solid var(--kant); border-radius:8px; background:var(--flade); color-scheme:dark}
+.felt textarea{min-height:150px; resize:vertical; display:block}
+.felt textarea.lav{min-height:92px}
+.hjaelp{font-size:15px; color:var(--svag); margin-top:5px}
+.to{display:grid; grid-template-columns:1fr 1fr; gap:0 14px}
+.farver{display:flex; flex-wrap:wrap; gap:9px; align-items:center}
+.farve{width:44px; height:44px; border-radius:8px; border:1px solid rgba(255,255,255,.35); cursor:pointer; padding:0; background:var(--f); display:grid; place-items:center; color:var(--p); font-weight:700; font-size:20px}
+.farve[aria-pressed=true]{outline:3px solid var(--tusch); outline-offset:2px}
+.farve[aria-pressed=true]::after{content:"✓"}
+.egen-farve{display:flex; align-items:center; gap:8px; font-size:16px; cursor:pointer}
+.egen-farve input{width:44px; height:44px; padding:0; border:1px solid var(--kant); border-radius:8px; background:none; cursor:pointer}
+.skrifter{display:grid; grid-template-columns:repeat(3,1fr); gap:9px}
+.skrifter button{min-height:76px; border:1px solid var(--kant); border-radius:8px; background:var(--flade); cursor:pointer; font-size:15px; padding:8px 4px; color:var(--svag)}
+.skrifter button b{display:block; font-size:27px; line-height:1.2; color:var(--tekst)}
+.skrifter button[aria-pressed=true]{outline:3px solid var(--tusch); outline-offset:1px; color:var(--tekst)}
+.billedfelt{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+.billedfelt img{max-width:120px; max-height:96px; background:#fff; border-radius:4px; display:block}
+
+/* Artikellisten */
+.liste{list-style:none; margin:0 0 16px; padding:0}
+.liste li{border:1px solid var(--kant); border-radius:8px; margin-bottom:8px; background:var(--flade)}
+.liste li.over{border-color:var(--tusch); box-shadow:0 -3px 0 var(--tusch)}
+.liste li.traekkes{opacity:.45}
+.raek{display:flex; align-items:center}
+.greb{padding:12px 4px 12px 12px; color:var(--svag); cursor:grab; user-select:none; letter-spacing:-3px}
+.aabn{flex:1; min-width:0; text-align:left; background:none; border:0; padding:10px; cursor:pointer; line-height:1.3}
+.aabn small{display:block; color:var(--svag); font-size:14px}
+.aabn b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pil{min-width:44px; padding:8px}
+.liste .krop{padding:14px 14px 4px; border-top:1px solid var(--kant)}
+.krop .fod{display:flex; flex-wrap:wrap; gap:6px; margin:0 -10px 10px}
+.tilfoej{display:flex; flex-wrap:wrap; gap:9px}
+.tomt{color:var(--svag); margin-bottom:16px}
+
+dialog.boks{border:0; border-radius:12px; background:var(--flade); color:var(--tekst); width:min(580px,calc(100vw - 28px)); padding:26px; max-height:92vh; overflow:auto}
+dialog.boks::backdrop{background:rgba(8,12,16,.72)}
+dialog.boks h2{font-size:28px; margin-bottom:12px}
+dialog.boks p{margin-bottom:12px}
+dialog.boks .valg{display:flex; flex-wrap:wrap; gap:9px; margin-top:18px}
+.tjek{display:flex; gap:12px; align-items:flex-start; padding:8px 0; cursor:pointer}
+.tjek input{width:24px; height:24px; flex:none; margin:1px 0 0; accent-color:var(--tusch)}
+.udvej{border-top:1px solid var(--kant); padding:16px 0 18px}
+.udvej h3{font-size:19px; margin-bottom:4px}
+.udvej p{color:var(--svag)}
+.besked{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#fff; color:#14191e; border-radius:8px; padding:10px 12px 10px 18px; display:flex; gap:14px; align-items:center; z-index:20; max-width:calc(100vw - 24px); box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.besked button{font-weight:700; background:#e5eaee; border:0; border-radius:6px; padding:8px 12px; cursor:pointer}
+
+@media (max-width:900px){
+  .bordet{grid-template-columns:1fr; grid-template-rows:auto auto 1fr}
+  .mobilskift{display:flex; background:var(--flade); padding:0 16px 10px; gap:8px}
+  .mobilskift button{flex:1}
+  .mobilskift button[aria-pressed=true]{background:var(--tekst); color:var(--bord)}
+  .bordet.skriv .visning,.bordet.se .panel{visibility:hidden}
+  .panel,.visning{grid-row:3; grid-column:1}
+  .status{order:9; width:100%; margin:0}
+  .top{gap:6px} .top .hjem{margin-right:auto}
+}
+@media (max-width:420px){ .to{grid-template-columns:1fr} .top .knap{padding:8px 11px; font-size:15px} .top .hjem{font-size:18px} }
